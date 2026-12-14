@@ -1,0 +1,9 @@
+.work/
+.env*
+art/
+reviews/
+PLAN.md
+LOG.md
+README.md
+playwright-report/
+test-results/

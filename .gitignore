@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.work/
+.DS_Store
+playwright-report/
+test-results/
+*.tsbuildinfo
+.vercel/
+.env*
+
+# Local design references and review notes
+/PLAN.md
+/art/concept-benthos.jpg
+/reviews/*/REVIEW_*.md

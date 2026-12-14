@@ -1,0 +1,36 @@
+{
+  "name": "benthos",
+  "version": "0.1.0",
+  "description": "Hydrothermal vent observatory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "bench": "tsx scripts/bench.ts",
+    "bench:sandbox": "tsx scripts/bench-sandbox.ts",
+    "prepare:history": "tsx scripts/prepare-deep.ts",
+    "capture": "tsx scripts/capture.ts",
+    "test:performance": "tsx scripts/performance.ts",
+    "test:audio": "tsx scripts/audio.ts",
+    "test:browser": "tsx scripts/interactions.ts",
+    "test:ecology": "tsx --test tests/ecology.test.ts"
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/three": "^0.187.0",
+    "playwright": "^1.66.0",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "vite": "^7.3.8"
+  }
+}

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#03060c">
+    <title>Benthos · Hydrothermal Vent Observatory</title>
+    <link rel="icon" href="data:,">
+  </head>
+  <body>
+    <canvas id="ocean" aria-label="The Rift, volcanic seafloor cutaway. Drag to orbit, scroll or pinch to zoom, drag with two fingers to pan. Tap a specimen to inspect and follow it. Double tap to dive or return."></canvas>
+    <div id="hud">
+      <header class="identity">
+        <h1 class="heading">Benthos</h1>
+        <div class="picker">
+          <button id="scenario" class="site selector" aria-expanded="false" aria-controls="scenarios" aria-label="Choose scenario">
+            <span>The Rift</span><i></i>
+          </button>
+          <div class="menu" id="scenarios" hidden>
+            <button data-preset="rift"><span>The Rift<small>Three smokers and a new seam</small></span></button>
+            <button data-preset="genesis"><span>First Genesis<small>One ancestral colony</small></span></button>
+            <button data-preset="ridges"><span>Twin Ridges<small>Two fields divided by a chasm</small></span></button>
+            <button data-preset="shifting"><span>Shifting Plumes<small>Fast cycles of eruption and cooling</small></span></button>
+            <button data-preset="deep"><span>Deep History<small>Generation 120 and its fossil record</small></span></button>
+          </div>
+        </div>
+        <div class="readout">
+          <span>Gen <b id="generation">0</b></span>
+          <span><b id="population">2,500</b> <span class="organisms">organisms</span></span>
+          <span id="vent-count"><b id="vents">4</b> <span id="vent-label"><span class="active">active </span><span id="vent-noun">vents</span></span></span>
+          <span id="storage-notice" role="status" hidden></span>
+        </div>
+      </header>
+      <div class="optics">
+        <button id="sandbox-toggle" aria-label="Sandbox" aria-controls="sandbox" aria-expanded="false" title="Sandbox instruments">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 13 10 5 10-5M2 17l10 5 10-5M2 9l10 5 10-5-6-3M2 9l6-3M12 2v8m-3-3 3 3 3-3"/></svg>
+          <span>Sandbox</span>
+        </button>
+        <span class="divider"></span>
+        <button id="atlas" title="Phylogeny · Explore clades" aria-label="Phylogeny" aria-expanded="false" aria-controls="cladogram">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9h7M4 16h13M11 12V5h6m-6 5h6"/><circle cx="19" cy="5" r="1.6"/><circle cx="19" cy="10" r="1.6"/><circle cx="19" cy="16" r="1.6"/><path d="M2 19h4"/></svg>
+          <span>Phylogeny</span>
+        </button>
+        <span class="divider"></span>
+        <div class="picker">
+          <button id="lens" class="selector" aria-expanded="false" aria-controls="lenses" aria-label="ROV lenses, Optical ROV active">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M9.6 2.8 15 12m6.4-2.7H9.2m8.5 10.4-5.9-10.4m2.6 11.8L9 12m-6.4 2.7h12.2M6.3 4.3l5.9 10.4"/></svg>
+            <span>Optical ROV</span><i></i>
+          </button>
+          <div class="menu" id="lenses" hidden>
+            <button aria-pressed="true" data-lens="1"><kbd>1</kbd> Optical ROV</button>
+            <button aria-pressed="false" data-lens="2"><kbd>2</kbd> Thermal IR</button>
+            <button aria-pressed="false" data-lens="3"><kbd>3</kbd> Chemo / Trophic</button>
+            <button aria-pressed="false" data-lens="4"><kbd>4</kbd> Clades</button>
+            <button aria-pressed="false" data-lens="5"><kbd>5</kbd> Migration</button>
+          </div>
+        </div>
+        <span class="divider"></span>
+        <button id="sound" aria-pressed="false" title="Turn sound on (M)" aria-keyshortcuts="M" aria-label="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path class="quiet" d="m16 10 5 5m0-5-5 5"/>
+            <path class="waves" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9.3 9.3 0 0 1 0 13"/>
+          </svg>
+        </button>
+        <button id="hide" title="Hide controls (C) · Tap the water to restore" aria-label="Hide controls" aria-keyshortcuts="C">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M9.8 5.5C14 4.3 19.2 7 22 12c-.8 1.5-1.8 2.7-3 3.7M6 6.8A15 15 0 0 0 2 12c2.6 4.6 6 6.8 10 6.8 1.7 0 3.2-.4 4.5-1M9.8 9.8a3.1 3.1 0 0 0 4.4 4.4"/></svg>
+        </button>
+      </div>
+      <div id="reticle" aria-hidden="true" hidden>
+        <svg viewBox="-50 -50 100 100"><circle r="46" stroke-dasharray="16 8.09"/><path d="M0-49v6 M0 49v-6 M-49 0h6 M49 0h-6"/></svg>
+      </div>
+      <div id="legend" hidden></div>
+      <div id="loss" role="status" hidden></div>
+      <svg id="brush-guide" aria-hidden="true" hidden><path class="rim"/><path class="aim"/></svg>
+      <aside class="drawer" id="sandbox" aria-label="Sandbox instruments" hidden>
+        <div class="rail"><h2>Sandbox</h2>
+          <button class="dismiss" title="Close and inspect (Esc)" aria-label="Close sandbox"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg></button>
+        </div>
+        <div class="scroll">
+          <div class="tools" role="group" aria-label="Instruments">
+            <button data-tool="inspect" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5.2 5.2M10.5 8v5M8 10.5h5"/></svg>
+              <span>Inspect</span>
+            </button>
+            <button data-tool="vent">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 20 5-3 2.5-8h5l2.5 8 5 3M8 20l3-2 1-4 2 6M10 6c-3-2 2-2 0-4M14 6c-3-2 2-2 0-4"/></svg>
+              <span>Vent / Fissure</span>
+            </button>
+            <button data-tool="sculpt">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m1.5 19 7-10 4 6 3-4 7 8zM12 2v7M9 5l3-3 3 3"/></svg>
+              <span><span class="long">Tectonic </span>Sculptor</span>
+            </button>
+            <button data-tool="whale">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7c4 0 7 .3 10 4 3-3.7 6-4 10-4-2 5-5.5 7.5-8 7.5l1 6H9l1-6C7.5 14.5 4 12 2 7ZM12 11v4"/></svg>
+              <span>Whale-Fall</span>
+            </button>
+            <button data-tool="current">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M2 12h17a2.6 2.6 0 1 0-2.5-3.3M4 16h10a3 3 0 1 1-3 3"/></svg>
+              <span>Current<span class="long"> Brush</span></span>
+            </button>
+            <button data-tool="mineral">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 9 5 1 3 9-4 2-5-5zM9 10l3-8 4 5-3 12m1-6 6-4 1 7-6 5H8"/></svg>
+              <span>Mineral<span class="long"> / Mutagen</span></span>
+            </button>
+            <button data-tool="collector">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="5.3" stroke-dasharray="2 3.5"/><circle cx="12" cy="12" r="1"/></svg>
+              <span><span class="long">ROV </span>Collector</span>
+            </button>
+            <button id="advance" aria-label="Fast-forward 10 generations">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 8 6-8 6zM12 6l8 6-8 6zM21 6v12"/></svg>
+              <span>+10 Gen</span>
+            </button>
+          </div>
+          <div id="tool-detail">
+            <div id="sculpt-mode" role="group" aria-label="Tectonic sculptor mode" hidden>
+              <button data-mode="raise" aria-pressed="true">Raise</button>
+              <button data-mode="carve" aria-pressed="false">Carve</button>
+            </div>
+            <p id="tool-instruction"></p>
+            <output id="tool-feedback" aria-live="polite"></output>
+          </div>
+        </div>
+      </aside>
+      <aside class="drawer" id="chronicle" aria-labelledby="report-title" hidden>
+        <div class="scroll">
+          <div class="log-heading"><span class="eyebrow">Expedition Chronicle</span><span id="report-branch" class="mono"></span></div>
+          <h2 id="report-title">While You Were Away</h2>
+          <div id="elapsed-away" class="mono"></div>
+          <ul id="observations"></ul>
+          <div id="progress" hidden>
+            <p id="progress-label" role="status"></p>
+            <progress id="progress-bar" aria-label="Generations simulated"></progress>
+          </div>
+          <div class="log-actions">
+            <button id="continue-away" hidden>Finish catch-up</button>
+            <button id="scrub-away" aria-label="Scrub Elapsed History"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5v5h5M4 9a7 7 0 1 1 1 5M10 6v4l3 2"/></svg><span>Scrub <span>Elapsed </span>History</span></button>
+            <button id="dismiss-away">Dismiss</button>
+          </div>
+        </div>
+      </aside>
+      <aside class="drawer" id="inspector" aria-label="Specimen inspector" hidden>
+        <div class="rail">
+          <span class="eyebrow">Specimen inspector</span>
+          <button id="follow" aria-pressed="true" title="Follow this specimen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>
+            Follow
+          </button>
+          <button class="dismiss" aria-label="Close inspector" title="Close (Esc)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg></button>
+        </div>
+        <div class="scroll">
+          <div class="taxonomy">
+            <div class="nameplate"><h2 id="binomial"></h2><span id="niche"></span></div>
+            <div id="identity"><span id="tag"></span><span id="generation-id"></span><span id="age"></span><span id="behavior"></span></div>
+          </div>
+          <section class="vitals" aria-label="Vital signs">
+            <div>Reserve<strong id="reserve"></strong><div class="meter"><i></i></div></div>
+            <div>Burn<strong id="burn"></strong></div>
+            <div>Local / optimal<strong id="temperature"></strong></div>
+          </section>
+          <section id="genome">
+            <div class="section-title"><h3>Inherited traits</h3><button id="expand-traits" aria-expanded="false" aria-controls="traits">All 16</button></div>
+            <div class="key"><span>Specimen</span><span>Clade mean</span><span>Rift mean</span></div>
+            <div id="traits"></div>
+          </section>
+          <section>
+            <div class="section-title"><h3>Neural activity</h3><span class="mono">10 → 6 → 5</span></div>
+            <svg id="web" viewBox="0 0 336 148" role="img" aria-label="Live network of ten senses, six hidden neurons and five motor signals"></svg>
+          </section>
+          <section id="pedigree">
+            <div class="section-title"><h3>Ancestor pedigree</h3><button id="expand-line" aria-expanded="false" aria-controls="ancestors" hidden></button></div>
+            <div id="ancestors"></div><p id="parents" aria-live="polite"></p>
+          </section>
+        </div>
+      </aside>
+      <aside class="drawer" id="cladogram" aria-label="Evolutionary atlas" hidden>
+        <div class="rail">
+          <span class="eyebrow">Evolutionary atlas</span>
+          <button class="dismiss" aria-label="Close phylogeny" title="Close (Esc)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg></button>
+        </div>
+        <div class="atlas-head">
+          <h2>Phylogeny</h2><span id="census"></span>
+          <p>Select a branch to trace its range. <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg> follows a specimen.</p>
+        </div>
+        <div class="scroll" id="tree"></div>
+      </aside>
+      <aside class="drawer" id="timelines" aria-label="Timelines" hidden>
+        <div class="rail">
+          <span class="eyebrow">Alternate histories</span>
+          <button class="dismiss" aria-label="Close timelines" title="Close (Esc)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg></button>
+        </div>
+        <div class="scroll">
+          <div class="timeline-head"><h2>Timelines</h2><span id="branch-limit" class="mono"></span></div>
+          <div id="branch-tree"></div>
+          <div class="history-actions">
+            <button id="fork-branch">Fork Branch</button>
+            <button id="return-tip">Return to live</button>
+          </div>
+          <section>
+            <h3>Compare histories</h3>
+            <div id="metrics" role="group" aria-label="Comparison measure">
+              <button data-metric="population" aria-pressed="true">Population</button>
+              <button data-metric="predators" aria-pressed="false">Predator ratio</button>
+              <button data-metric="biomass" aria-pressed="false">Active biomass</button>
+              <button data-metric="clades" aria-pressed="false">Living clades</button>
+            </div>
+            <svg id="divergence" role="img" viewBox="0 -16 356 162" aria-label="Comparison of timeline populations"></svg>
+            <div id="comparison"></div>
+          </section>
+          <section>
+            <div class="timeline-head"><h3>Epoch keyframes</h3><button id="tape-range" aria-pressed="false">Full history</button></div>
+            <div id="epochs"></div>
+          </section>
+        </div>
+      </aside>
+      <footer class="tape">
+        <button id="play" title="Pause (Space)" aria-label="Pause">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15"/><path class="pause" d="M13.2 11.3v9.4m5.6-9.4v9.4"/><path class="start" d="m13 10 9 6-9 6z"/></svg>
+        </button>
+        <div class="picker">
+          <button id="speed" class="selector" aria-controls="rates" aria-expanded="false" aria-label="Simulation speed">
+            <span>1×</span><i></i>
+          </button>
+          <div class="menu" id="rates" hidden>
+            <button data-speed="0">0.25×</button>
+            <button data-speed="1" aria-pressed="true">1×</button>
+            <button data-speed="2">4×</button>
+            <button data-speed="3">16×</button>
+          </div>
+        </div>
+        <span class="divider"></span>
+        <button class="step" id="step-back" aria-label="Step back one tick" title="Previous tick (,)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4-6 6 6 6"/></svg></button>
+        <div class="scale-wrap">
+          <div class="ruler" id="scrub" role="slider" tabindex="0" aria-label="Time Tape" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+            <span></span><div id="notches"></div><i id="cursor"></i>
+          </div>
+          <output id="seek-status" hidden></output>
+        </div>
+        <button class="step" id="step-next" aria-label="Step forward one tick" title="Next tick (.)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg></button>
+        <time id="elapsed" aria-label="Simulation time">00:00:00</time>
+        <button id="branches" aria-controls="timelines" aria-expanded="false" title="Timelines">
+          <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 16V6m0 7c0-6 12 0 12-7"/><circle cx="5" cy="4" r="2"/><circle cx="17" cy="4" r="2"/><circle cx="5" cy="18" r="2"/></svg>
+          <span>A</span>
+        </button>
+        <span class="divider"></span>
+        <div class="picker">
+          <button id="camera" class="selector" aria-controls="views" aria-expanded="false" aria-label="Camera view">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4"/><circle cx="12" cy="12" r="4.25"/></svg>
+            <span>Overview</span><i></i>
+          </button>
+          <div class="menu" id="views" hidden>
+            <button data-view="overview" aria-pressed="true">Overview</button>
+            <button data-view="mid-ridge">Mid-ridge</button>
+            <button data-view="closeup-rov">ROV close-up</button>
+            <button id="copy-view">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4m-6 1-2 2a4.25 4.25 0 1 0 6 6l3-3m1-3 2-2a4.25 4.25 0 1 0-6-6L9 8"/></svg>
+              Copy link to this view
+            </button>
+            <label id="manual-copy" hidden>Copy this address
+              <input type="text" readonly aria-label="Link to this view" spellcheck="false">
+            </label>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="replay-view" hidden>
+      <span role="status">Retracing the expedition…</span>
+      <button>Open the start</button>
+    </div>
+    <p id="message" role="status" hidden></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

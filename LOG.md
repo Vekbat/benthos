@@ -1,5 +1,15 @@
 # Benthos · Expedition log
 
+## First public release · 14 December 2026
+
+[Open Benthos](https://benthos-app.vercel.app/) · [GitHub](https://github.com/Vekbat/benthos) · [Current main](https://github.com/Vekbat/benthos/commits/main/)
+
+Vercel built the first production release from [`67a1c643b9ec3970b73c65131bc718d02f2b0569`](https://github.com/Vekbat/benthos/commit/67a1c643b9ec3970b73c65131bc718d02f2b0569). All 33 public files matched the local build byte for byte. Each of the 17 checkpoints arrived as `application/gzip` without HTTP content encoding. All 17 matched the expected SHA-256 after decompression.
+
+Chromium and WebKit rendered the live WebGL 2 scene, loaded Deep History at generation 120 and opened the six-hour Chronicle at tick 103,054. Scrubbing returned to the starting world. The camera menu’s clipboard output reopened the same Thermal IR mid-ridge view and simulation state in a fresh browser context. No console errors, page errors, failed requests, HTTP errors or third-party requests were observed.
+
+WebKit touch checks covered 390 × 844 and 844 × 390 in emulation. Desktop WebKit needed test runner calibration for a mouse offset reproduced on a blank document. The checks used trusted clicks and taps and captured the URL passed to the clipboard without changing the system clipboard.
+
 ## Local release checks · 14 December 2026
 
 ### Verification and limits
@@ -63,10 +73,10 @@ The full performance command passed with sound on for the phone checks. Each ent
 
 ### Five-minute tour
 
-From the checkout run `npm run build`, then `npm run preview -- --host 127.0.0.1 --port 4186 --strictPort`. These tour links open temporary expeditions and leave normal saves alone. Start with the volume low.
+These tour links open temporary expeditions and leave normal saves alone. Start with the volume low.
 
-1. **Listen to the Rift.** Open [the first instant](http://127.0.0.1:4186/?preset=rift&seed=42&ticks=0). Press **M** and **Space**, or tap the speaker and Play. Switch from Overview to Mid-ridge to ROV close-up. Orbit the chimney, then pan out over cold rock. Listen for the change in hiss and the tiny clicks.
+1. **Listen to the Rift.** Open [the first instant](https://benthos-app.vercel.app/?preset=rift&seed=42&ticks=0). Press **M** and **Space**, or tap the speaker and Play. Switch from Overview to Mid-ridge to ROV close-up. Orbit the chimney, then pan out over cold rock. Listen for the change in hiss and the tiny clicks.
 2. **Follow a life.** Tap a moving animal or choose a living specimen in Phylogeny. Cycle **1–5** to compare optical detail, heat, food, clades and measured paths. Pause and use the camera menu to **Copy link to this view**. Open it in another tab. Check the same tick and framing with sound off.
 3. **Change the outcome.** Return to the first tab. Press **R** and **1**. Drag the ruler back several seconds and listen to the ratchet. Open Sandbox, choose Vent / Fissure, then tap a smoking chimney. The first change in recorded time forks B. Drop a whale-fall on open rock or move a cohort with Collector.
 4. **Compare futures.** Close Sandbox, play B for a few seconds and pause it. Open the branch letter. Compare the dots with the two curves, move the cursor and try **Active biomass**. Select A to see the untouched future. On a phone, turn to landscape and check the controls at both edges.
-5. **Read the fossil record.** Visit [Deep History](http://127.0.0.1:4186/?preset=deep&ticks=0), expand a founder and follow a descendant. Try [a six-hour return](http://127.0.0.1:4186/?preset=rift&seed=42&ticks=0&awaySeconds=21600) and **Scrub Elapsed History**. Press **C** for an uninterrupted final look. Tap the water to restore the controls.
+5. **Read the fossil record.** Visit [Deep History](https://benthos-app.vercel.app/?preset=deep&ticks=0), expand a founder and follow a descendant. Try [a six-hour return](https://benthos-app.vercel.app/?preset=rift&seed=42&ticks=0&awaySeconds=21600) and **Scrub Elapsed History**. Press **C** for an uninterrupted final look. Tap the water to restore the controls.

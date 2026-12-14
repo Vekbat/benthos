@@ -2,6 +2,8 @@
 
 **A living model of a hydrothermal vent field, running entirely in your browser.**
 
+[**Open Benthos ↗**](https://benthos-app.vercel.app/) · [Deep History](https://benthos-app.vercel.app/?preset=deep&ticks=0) · [Six-hour Chronicle](https://benthos-app.vercel.app/?preset=rift&seed=42&ticks=0&awaySeconds=21600) · [GitHub](https://github.com/Vekbat/benthos)
+
 Start above the ridge. Three smokers feed ivory gardens on the basalt. One chimney has gone cold. At the near edge of the slab, a fissure is opening.
 
 Dive into a colony, follow one animal through the current, then rewind and close the vent it depends on. The original expedition stays on the tape. In the new branch, watch which lineages survive when the heat moves.
